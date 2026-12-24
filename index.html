@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buttons and form fields: one consistent set — TaskTiva</title>
+<style>
+:root{
+  --bg:#ffffff; --panel:#f3f5f8; --text:#101418; --muted:#5b6472; --border:#77818f;
+  --accent:#1d4ed8; --accent-ink:#ffffff; --focus:#1d4ed8;
+  --ok:#166534; --ok-bg:#e7f6ec; --bad:#9b1c1c; --bad-bg:#fdecec;
+  --disabled-text:#5b6472; --disabled-bg:#f3f5f8; --disabled-border:#8a94a3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101418; --panel:#182028; --text:#e8edf2; --muted:#8b97a6; --border:#62748a;
+    --accent:#7aa2ff; --accent-ink:#0b1220; --focus:#7aa2ff;
+    --ok:#7ee2a8; --ok-bg:#16301f; --bad:#ff9a9a; --bad-bg:#3a1d1d;
+    --disabled-text:#8b97a6; --disabled-bg:#182028; --disabled-border:#5a6b7d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101418; --panel:#182028; --text:#e8edf2; --muted:#8b97a6; --border:#62748a;
+  --accent:#7aa2ff; --accent-ink:#0b1220; --focus:#7aa2ff;
+  --ok:#7ee2a8; --ok-bg:#16301f; --bad:#ff9a9a; --bad-bg:#3a1d1d;
+  --disabled-text:#8b97a6; --disabled-bg:#182028; --disabled-border:#5a6b7d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:var(--accent-ink);padding:.6rem 1rem;border-radius:0 0 8px 0}
+.skip:focus{left:0}
+header{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .5rem}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+h2{font-size:1.3rem;margin:2.5rem 0 .75rem}
+h3{font-size:1.05rem;margin:1.5rem 0 .5rem}
+p{max-width:70ch}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem}
+.cell{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:.9rem;display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+.tag{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:inherit;font-weight:600;font-size:1rem;line-height:1.2;padding:.65rem 1.1rem;border-radius:10px;border:2px solid transparent;cursor:pointer;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.secondary{background:var(--bg);color:var(--text);border-color:var(--border)}
+.btn.danger{background:var(--bg);color:var(--bad);border-color:var(--bad)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn.is-focus{outline:3px solid var(--focus);outline-offset:2px}
+.btn:disabled{background:var(--disabled-bg);color:var(--disabled-text);border-color:var(--disabled-border);cursor:not-allowed}
+.btn[aria-busy="true"]{cursor:progress}
+.spin{width:16px;height:16px;flex:none;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+.field{display:flex;flex-direction:column;gap:.35rem;width:100%}
+.field label{font-weight:600;font-size:.95rem}
+.input{font:inherit;font-size:1rem;padding:.6rem .75rem;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);min-height:44px;width:100%}
+textarea.input{min-height:88px;resize:vertical}
+.input::placeholder{color:var(--muted);opacity:1}
+.input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.input.is-focus{outline:3px solid var(--focus);outline-offset:2px}
+.input[aria-invalid="true"]{border-color:var(--bad)}
+.input:disabled{background:var(--disabled-bg);color:var(--disabled-text);border-color:var(--disabled-border);cursor:not-allowed}
+.hint{font-size:.9rem;color:var(--muted)}
+.err{font-size:.9rem;color:var(--bad);font-weight:600}
+.check{display:flex;gap:.5rem;align-items:flex-start;font-size:.95rem}
+.check input{width:22px;height:22px;margin:.1rem 0 0;accent-color:var(--accent);flex:none}
+.check input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin-top:1rem;font-size:.95rem}
+caption{text-align:left;color:var(--muted);padding-bottom:.5rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--border)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.85rem;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.notes{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-top:1.5rem}
+.notes ul{margin:.5rem 0 0;padding-left:1.2rem}
+footer{margin-top:3rem;color:var(--muted);font-size:.9rem}
+@media (max-width:600px){h1{font-size:1.5rem}.wrap{padding:1.25rem 1rem 3rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Buttons and form fields: one consistent set</h1>
+    <p class="lede">Every state of the button and field components on a TaskTiva marketplace: normal, focus, error, off and loading. Same radius, same border, same focus ring everywhere.</p>
+  </div>
+  <button class="btn secondary" id="theme" type="button" aria-pressed="false">Switch to dark</button>
+</header>
+
+<main id="main">
+<h2>Buttons</h2>
+<p>Three kinds: primary (the one main action), secondary (other actions) and danger (cancel or dispute). Each in four states. The focus ring is 3 px, offset 2 px, and only shows for keyboard users.</p>
+
+<h3>Primary</h3>
+<div class="states">
+  <div class="cell"><span class="tag">Normal</span><button class="btn primary" type="button">Approve delivery</button></div>
+  <div class="cell"><span class="tag">Focus</span><button class="btn primary is-focus" type="button">Approve delivery</button></div>
+  <div class="cell"><span class="tag">Off</span><button class="btn primary" type="button" disabled>Approve delivery</button></div>
+  <div class="cell"><span class="tag">Loading</span><button class="btn primary" type="button" aria-busy="true"><svg class="spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="24 12" stroke-linecap="round"/></svg>Approving…</button></div>
+</div>
+
+<h3>Secondary</h3>
+<div class="states">
+  <div class="cell"><span class="tag">Normal</span><button class="btn secondary" type="button">Message the runner</button></div>
+  <div class="cell"><span class="tag">Focus</span><button class="btn secondary is-focus" type="button">Message the runner</button></div>
+  <div class="cell"><span class="tag">Off</span><button class="btn secondary" type="button" disabled>Message the runner</button></div>
+  <div class="cell"><span class="tag">Loading</span><button class="btn secondary" type="button" aria-busy="true"><svg class="spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="24 12" stroke-linecap="round"/></svg>Sending…</button></div>
+</div>
+
+<h3>Danger</h3>
+<div class="states">
+  <div class="cell"><span class="tag">Normal</span><button class="btn danger" type="button">Cancel the task</button></div>
+  <div class="cell"><span class="tag">Focus</span><button class="btn danger is-focus" type="button">Cancel the task</button></div>
+  <div class="cell"><span class="tag">Off</span><button class="btn danger" type="button" disabled>Cancel the task</button></div>
+  <div class="cell"><span class="tag">Loading</span><button class="btn danger" type="button" aria-busy="true"><svg class="spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="24 12" stroke-linecap="round"/></svg>Cancelling…</button></div>
+</div>
+
+<h2>Form fields</h2>
+<p>One field shape: 2 px border, 10 px radius, 44 px minimum height. Labels sit above the field, hints below it, and error text replaces the hint.</p>
+
+<h3>Text field</h3>
+<div class="states">
+  <div class="cell"><span class="tag">Normal</span>
+    <div class="field">
+      <label for="f-title">Task title</label>
+      <input class="input" id="f-title" type="text" placeholder="e.g. Fix a leaking tap">
+      <span class="hint">Keep it under 60 characters.</span>
+    </div>
+  </div>
+  <div class="cell"><span class="tag">Focus</span>
+    <div class="field">
+      <label for="f-title2">Task title</label>
+      <input class="input is-focus" id="f-title2" type="text" value="Fix a leaking tap">
+      <span class="hint">Keep it under 60 characters.</span>
+    </div>
+  </div>
+  <div class="cell"><span class="tag">Error</span>
+    <div class="field">
+      <label for="f-title3">Task title</label>
+      <input class="input" id="f-title3" type="text" value="Tap" aria-invalid="true" aria-describedby="f-title3-err">
+      <span class="err" id="f-title3-err">Title must be at least 8 characters.</span>
+    </div>
+  </div>
+  <div class="cell"><span class="tag">Off</span>
+    <div class="field">
+      <label for="f-title4">Task title</label>
+      <input class="input" id="f-title4" type="text" value="Task closed" disabled>
+      <span class="hint">This task is closed.</span>
+    </div>
+  </div>
+</div>
+
+<h3>Other fields</h3>
+<div class="states">
+  <div class="cell"><span class="tag">Textarea</span>
+    <div class="field">
+      <label for="f-desc">Describe the task</label>
+      <textarea class="input" id="f-desc" rows="3">Replace the kitchen tap washer and check the pipe under the sink.</textarea>
+      <span class="hint">Plain words are fine.</span>
+    </div>
+  </div>
+  <div class="cell"><span class="tag">Select</span>
+    <div class="field">
+      <label for="f-cat">Category</label>
+      <select class="input" id="f-cat">
+        <option>Home repair</option>
+        <option>Delivery</option>
+        <option>Design</option>
+      </select>
+      <span class="hint">You can change this later.</span>
+    </div>
+  </div>
+  <div class="cell"><span class="tag">Checkbox, on</span>
+    <label class="check"><input type="checkbox" checked> <span>I agree to the task terms</span></label>
+  </div>
+  <div class="cell"><span class="tag">Checkbox, error</span>
+    <label class="check"><input type="checkbox" aria-invalid="true" aria-describedby="cb-err"> <span>I agree to the task terms</span></label>
+    <span class="err" id="cb-err">Please tick the box to continue.</span>
+  </div>
+</div>
+
+<h2>Measured contrast</h2>
+<p>WCAG 2.2 AA: text needs 4.5:1, borders and focus rings need 3:1. Values measured from the hex codes in this page.</p>
+<table>
+<caption>Contrast in light and dark themes</caption>
+<thead><tr><th scope="col">Pair</th><th scope="col" class="num">Light</th><th scope="col" class="num">Dark</th><th scope="col">AA</th></tr></thead>
+<tbody>
+<tr><td>Body text on page</td><td class="num">18.50:1</td><td class="num">15.70:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Muted text on page</td><td class="num">5.98:1</td><td class="num">6.23:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Accent link on page</td><td class="num">6.70:1</td><td class="num">7.43:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Button text on accent</td><td class="num">6.70:1</td><td class="num">7.52:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Field border on page</td><td class="num">3.95:1</td><td class="num">3.86:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Field border on panel</td><td class="num">3.61:1</td><td class="num">3.44:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Disabled text on disabled bg</td><td class="num">5.48:1</td><td class="num">5.54:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Disabled border on page</td><td class="num">3.07:1</td><td class="num">3.38:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Error text on page</td><td class="num">8.15:1</td><td class="num">9.11:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Error text on error tint</td><td class="num">7.14:1</td><td class="num">7.53:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>OK text on OK tint</td><td class="num">6.38:1</td><td class="num">9.03:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Focus ring on page</td><td class="num">6.70:1</td><td class="num">7.43:1</td><td><span class="pill ok">Pass</span></td></tr>
+<tr><td>Text on panel</td><td class="num">16.94:1</td><td class="num">13.97:1</td><td><span class="pill ok">Pass</span></td></tr>
+</tbody>
+</table>
+
+<div class="notes">
+<h2 style="margin-top:0">How it works</h2>
+<ul>
+  <li>One button shape for all three kinds: 44 px minimum height, 10 px radius, 2 px border, 600 weight text.</li>
+  <li>Focus is always a 3 px outline with a 2 px offset, on buttons, inputs and checkboxes alike.</li>
+  <li>Disabled uses the same muted text and a lighter border in both themes; disabled controls are still readable.</li>
+  <li>Loading keeps the button width steady, swaps the label to “Approving…” and adds a spinner that stops when the system asks for reduced motion.</li>
+  <li>Errors use a red border plus a short message linked with aria-describedby; the message replaces the hint.</li>
+  <li>The theme follows the system setting and can be switched with the button at the top.</li>
+</ul>
+</div>
+</main>
+
+<footer>TaskTiva design task — buttons and form fields. Original work, no third-party assets.</footer>
+</div>
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('theme');
+  function cur(){
+    return root.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function apply(t){
+    root.setAttribute('data-theme', t);
+    btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+    btn.textContent = t === 'dark' ? 'Switch to light' : 'Switch to dark';
+  }
+  btn.addEventListener('click', function(){ apply(cur() === 'dark' ? 'light' : 'dark'); });
+  var q = (location.search || '').match(/theme=(dark|light)/);
+  apply(q ? q[1] : cur());
+})();
+</script>
+</body>
+</html>
